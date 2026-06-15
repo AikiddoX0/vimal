@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Recruitment Portal — Demo Backend</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0a2240;
+    --navy-mid: #143460;
+    --navy-light: #1e4d8c;
+    --saffron: #FF6B00;
+    --saffron-light: #FF8C33;
+    --green-india: #138808;
+    --gold: #C9922A;
+    --gold-light: #F0BB5A;
+    --white: #ffffff;
+    --offwhite: #F7F9FC;
+    --surface: #EEF2F8;
+    --border: #D0D9E8;
+    --border-focus: #1e4d8c;
+    --text-primary: #0d1b2e;
+    --text-secondary: #4a5a72;
+    --text-muted: #7a8ba0;
+    --success: #138808;
+    --error: #C0392B;
+    --warning-bg: #FFF8E7;
+    --warning-border: #F0BB5A;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
+    background: var(--surface);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* === TOP DEMO BANNER === */
+  .demo-ribbon {
+    background: #7B1FA2;
+    color: #fff;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 16px;
+    letter-spacing: 0.03em;
+  }
+
+  /* === HEADER === */
+  .site-header {
+    background: var(--navy);
+    padding: 0;
+  }
+  .header-top {
+    background: var(--navy-mid);
+    border-bottom: 3px solid var(--saffron);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .emblem {
+    width: 62px;
+    height: 62px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .emblem-inner {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .emblem svg { width: 44px; height: 44px; }
+  .header-text h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .header-text .sub {
+    font-size: 12px;
+    color: #a0b8d8;
+    margin-top: 2px;
+  }
+  .tricolor-bar {
+    height: 5px;
+    background: linear-gradient(to right, #FF6B00 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%);
+  }
+  .header-nav {
+    background: var(--navy);
+    padding: 8px 24px;
+    display: flex;
+    gap: 24px;
+    font-size: 13px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .header-nav::-webkit-scrollbar { display: none; }
+  .header-nav a {
+    color: #a0b8d8;
+    text-decoration: none;
+    font-weight: 500;
+    padding: 4px 0;
+  }
+  .header-nav a:hover { color: #fff; }
+
+  /* === BREADCRUMB === */
+  .breadcrumb {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .breadcrumb::-webkit-scrollbar { display: none; }
+  .breadcrumb a { color: var(--navy-light); text-decoration: none; }
+  .breadcrumb span { color: var(--text-muted); }
+
+  /* === MAIN LAYOUT === */
+  .page-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  /* === SIDEBAR === */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .sidebar-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .sidebar-title {
+    background: var(--navy);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 16px;
+    letter-spacing: 0.02em;
+  }
+  .sidebar-body { padding: 14px 16px; }
+  .sidebar-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--surface);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .sidebar-row:last-child { border-bottom: none; }
+  .sidebar-row .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--saffron);
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+  .sidebar-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--surface);
+    font-size: 12.5px;
+    cursor: default;
+  }
+  .sidebar-step:last-child { border-bottom: none; }
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+  .step-num.active { background: var(--navy-light); border-color: var(--navy-light); color: #fff; }
+  .step-num.done { background: var(--green-india); border-color: var(--green-india); color: #fff; }
+  .sidebar-step.active-step .step-label { color: var(--navy); font-weight: 600; }
+
+  /* === FORM AREA === */
+  .form-area { min-width: 0; }
+
+  .post-banner {
+    background: var(--navy);
+    color: #fff;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .post-title { font-size: 17px; font-weight: 600; }
+  .post-meta { font-size: 12px; color: #a0b8d8; margin-top: 3px; }
+  .post-badge {
+    background: var(--saffron);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .form-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    overflow: hidden;
+  }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 24px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  .progress-steps {
+    display: flex;
+    align-items: center;
+    min-width: 600px;
+  }
+  .p-step {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .p-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .p-dot.active { border-color: var(--navy-light); background: var(--navy-light); color: #fff; }
+  .p-label { font-size: 11px; color: var(--text-muted); margin-left: 6px; white-space: nowrap; }
+  .p-label.active { color: var(--navy); font-weight: 600; }
+  .p-line { flex: 1; height: 2px; background: var(--border); margin: 0 12px; }
+
+  /* Section styling */
+  .form-section { padding: 24px 28px; border-bottom: 1px solid var(--surface); }
+  .form-section:last-of-type { border-bottom: none; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .section-icon {
+    width: 34px; height: 34px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-icon svg { width: 18px; height: 18px; }
+  .section-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .section-sublabel {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Fields */
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-grid.col1 { grid-template-columns: 1fr; }
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+
+  label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+  label .req { color: #C0392B; }
+  label .hint { font-weight: 400; color: var(--text-muted); font-size: 11px; }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="date"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(30, 77, 140, 0.12);
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%234a5a72' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  .radio-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+  .radio-opt {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 13.5px; color: var(--text-primary);
+    cursor: pointer;
+    padding: 7px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: all 0.15s;
+    flex: 1;
+    min-width: 100px;
+    justify-content: center;
+  }
+  .radio-opt:hover { border-color: var(--navy-light); background: var(--surface); }
+  .radio-opt input[type="radio"] { accent-color: var(--navy-light); width: 15px; height: 15px; }
+  .radio-opt.selected { border-color: var(--navy-light); background: #EEF2F8; font-weight: 500; }
+
+  /* Upload boxes */
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .upload-item {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--offwhite);
+    position: relative;
+  }
+  .upload-item:hover { border-color: var(--navy-light); background: #EEF2F8; }
+  .upload-item.done { border-color: var(--green-india); border-style: solid; background: #F0FAF0; }
+  .upload-item input[type="file"] {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer;
+  }
+  .upload-icon {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 8px;
+  }
+  .upload-icon svg { width: 20px; height: 20px; }
+  .upload-item.done .upload-icon { background: #D4EDDA; }
+  .upload-label { font-size: 12.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+  .upload-hint { font-size: 11px; color: var(--text-muted); }
+  .upload-filename { font-size: 11px; color: var(--green-india); font-weight: 500; margin-top: 4px; display: none; word-break: break-all; }
+  .upload-item.done .upload-filename { display: block; }
+  .upload-item.done .upload-hint { display: none; }
+
+  /* Fee box */
+  .fee-table {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .fee-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 11px 16px;
+    font-size: 13.5px;
+    border-bottom: 1px solid var(--surface);
+  }
+  .fee-row:last-child { border-bottom: none; }
+  .fee-row:nth-child(even) { background: var(--offwhite); }
+  .fee-cat { color: var(--text-secondary); }
+  .fee-amt { font-weight: 600; color: var(--navy); }
+  .fee-notice {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #7a5c00;
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  /* Declaration */
+  .declaration-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 14px;
+    cursor: pointer;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 16px; height: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    accent-color: var(--navy-light);
+    cursor: pointer;
+  }
+  .checkbox-row label { font-size: 13px; color: var(--text-primary); cursor: pointer; }
+
+  /* Buttons */
+  .form-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .btn-submit {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 11px 32px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn-submit:hover { background: var(--navy-light); }
+  .btn-reset {
+    background: #fff;
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-reset:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+  .footer-note { font-size: 11.5px; color: var(--text-muted); }
+
+  /* === SUCCESS SCREEN === */
+  #successScreen {
+    display: none;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .success-header {
+    background: var(--navy);
+    padding: 28px;
+    text-align: center;
+    color: #fff;
+  }
+  .success-tick {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .success-tick svg { width: 32px; height: 32px; }
+  .success-header h2 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .success-header p { font-size: 14px; color: #a0b8d8; }
+  .success-body { padding: 28px; }
+  .ack-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .ack-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .pill-pending { background: #FFF3CD; color: #856404; }
+  .pill-rejected { background: #F8D7DA; color: #721C24; border: 1px solid #F5C6CB; }
+  .ack-row {
+    display: flex;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--surface);
+    font-size: 13.5px;
+  }
+  .ack-row:last-child { border-bottom: none; }
+  .ack-key { color: var(--text-muted); width: 180px; flex-shrink: 0; }
+  .ack-val { color: var(--text-primary); font-weight: 500; }
+  .success-notice {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #7a5c00;
+    margin-bottom: 20px;
+  }
+  .btn-print {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    padding: 11px 28px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-right: 10px;
+  }
+  .btn-new {
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .demo-footer-note {
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: #f3e5f5;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: #6a1b9a;
+    text-align: center;
+  }
+
+  /* === SIMULATED SMS SYSTEM MODAL === */
+  .sms-simulation-toast {
+    position: fixed;
+    bottom: -300px;
+    right: 24px;
+    width: 360px;
+    background: #1e1e24;
+    color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    border: 1px solid #33333a;
+    z-index: 9999;
+    font-family: 'Inter', sans-serif;
+    transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden;
+  }
+  .sms-simulation-toast.show { bottom: 24px; }
+  .sms-header {
+    background: #2b2b36;
+    padding: 10px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--saffron-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sms-close { cursor: pointer; color: #aaa; font-size: 14px; }
+  .sms-body { padding: 16px; }
+  .sms-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #00fa9a; display: flex; align-items: center; gap: 6px; }
+  .sms-msg { background: #22222b; border: 1px solid #3a3a45; padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.5; color: #e0e0e0; margin-top: 8px; }
+
+  /* === PAGE FOOTER === */
+  .site-footer {
+    background: var(--navy);
+    color: #a0b8d8;
+    text-align: center;
+    font-size: 12px;
+    padding: 18px 24px;
+    margin-top: 40px;
+  }
+  .site-footer .demo-tag { color: #FF8C33; font-weight: 600; }
+  .creator-tag { font-size: 11px; color: #7a8ba0; margin-top: 4px; display: block; }
+  .creator-tag span { color: var(--saffron-light); font-weight: 600; }
+
+  /* Responsive Fixes */
+  @media (max-width: 992px) {
+    .page-layout { grid-template-columns: 1fr; gap: 20px; }
+    .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .sidebar-card:last-child { grid-column: span 2; }
+  }
+  @media (max-width: 768px) {
+    .sidebar { grid-template-columns: 1fr; }
+    .sidebar-card:last-child { grid-column: span 1; }
+    .field-grid { grid-template-columns: 1fr; }
+    .field-grid.cols3 { grid-template-columns: 1fr; }
+    .upload-grid { grid-template-columns: 1fr 1fr; }
+    .post-banner { flex-direction: column; align-items: flex-start; padding: 16px 20px; }
+    .form-section { padding: 20px 20px; }
+  }
+  @media (max-width: 480px) {
+    .upload-grid { grid-template-columns: 1fr; }
+    .header-top { padding: 12px 16px; }
+    .header-text h1 { font-size: 16px; }
+    .form-footer { flex-direction: column; align-items: stretch; padding: 16px 20px; }
+    .btn-submit, .btn-reset { width: 100%; text-align: center; }
+    .radio-group { flex-direction: column; }
+    .radio-opt { width: 100%; }
+    .ack-row { flex-direction: column; gap: 4px; }
+    .ack-key { width: auto; }
+    .sms-simulation-toast { width: calc(100% - 32px); right: 16px; left: 16px; }
+  }
+
+  @media print {
+    .demo-ribbon, .site-header, .breadcrumb, .sidebar, .form-footer,
+    .btn-print, .btn-new, .demo-footer-note, .site-footer, .sms-simulation-toast { display: none !important; }
+    .page-layout { display: block; padding: 0; margin: 0; }
+    #formWrapper { display: none !important; }
+    #successScreen { display: block !important; border: none; }
+    .success-body { padding: 0; }
+  }
+
+  .error-msg { font-size: 11px; color: var(--error); margin-top: 3px; display: none; }
+  .field-group.has-error input,
+  .field-group.has-error select,
+  .field-group.has-error textarea { border-color: var(--error); }
+  .field-group.has-error .error-msg { display: block; }
+</style>
+</head>
+<body>
+
+<div class="demo-ribbon">
+  ⚠ DEMO PROTOTYPE ONLY — Designed & Engineered by Mayank. Simulated validation engines active.
+</div>
+
+<header class="site-header">
+  <div class="header-top">
+    <div class="emblem">
+      <div class="emblem-inner">
+        <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="20" stroke="#0a2240" stroke-width="1.5" fill="#f0f4fa"/>
+          <circle cx="22" cy="22" r="13" stroke="#0a2240" stroke-width="1.5" fill="none"/>
+          <circle cx="22" cy="22" r="3" fill="#0a2240"/>
+          <line x1="22" y1="5" x2="22" y2="9" stroke="#0a2240" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="22" y1="35" x2="22" y2="39" stroke="#0a2240" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="5" y1="22" x2="9" y2="22" stroke="#0a2240" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="35" y1="22" x2="39" y2="22" stroke="#0a2240" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="9.2" y1="9.2" x2="12.1" y2="12.1" stroke="#0a2240" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="31.9" y1="31.9" x2="34.8" y2="34.8" stroke="#0a2240" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="9.2" y1="34.8" x2="12.1" y2="31.9" stroke="#0a2240" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="31.9" y1="12.1" x2="34.8" y2="9.2" stroke="#0a2240" stroke-width="1.5" stroke-linecap="round"/>
+          <text x="22" y="44" text-anchor="middle" font-size="5" fill="#0a2240" font-family="serif">सत्यमेव जयते</text>
+        </svg>
+      </div>
+    </div>
+    <div class="header-text">
+      <h1>Government Online Recruitment Portal</h1>
+      <div class="sub">Ministry of Personnel, Public Grievances &amp; Pensions &nbsp;|&nbsp; भारत सरकार</div>
+    </div>
+  </div>
+  <div class="tricolor-bar"></div>
+  <nav class="header-nav">
+    <a href="#">Home</a>
+    <a href="#">Notifications</a>
+    <a href="#">Active Vacancies</a>
+    <a href="#">Results</a>
+    <a href="#">Help / FAQ</a>
+  </nav>
+</header>
+
+<div class="breadcrumb">
+  <a href="#">Home</a> › <a href="#">Active Vacancies</a> › <span>Junior Assistant (Group C) — Apply Online</span>
+</div>
+
+<main class="page-layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title">Post details</div>
+      <div class="sidebar-body">
+        <div class="sidebar-row"><div class="dot"></div><div><strong>Post:</strong> Junior Assistant (Group C)</div></div>
+        <div class="sidebar-row"><div class="dot"></div><div><strong>Advt. No:</strong> DEMO/2025/JA/001</div></div>
+        <div class="sidebar-row"><div class="dot"></div><div><strong>Vacancies:</strong> 450</div></div>
+        <div class="sidebar-row"><div class="dot"></div><div><strong>Pay Level:</strong> Level-4 (₹25,500–81,100)</div></div>
+        <div class="sidebar-row"><div class="dot"></div><div><strong>Last date:</strong> 30 July 2025</div></div>
+        <div class="sidebar-row"><div class="dot"></div><div><strong>Age limit:</strong> 18–27 years</div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-title">Application steps</div>
+      <div class="sidebar-body">
+        <div class="sidebar-step active-step" id="step-row-1"><div class="step-num active" id="step-dot-1">1</div><span class="step-label" id="step-lbl-1">Fill application form</span></div>
+        <div class="sidebar-step" id="step-row-2"><div class="step-num" id="step-dot-2">2</div><span class="step-label">Upload documents</span></div>
+        <div class="sidebar-step" id="step-row-3"><div class="step-num" id="step-dot-3">3</div><span class="step-label">Pay fee (Flat Unified)</span></div>
+        <div class="sidebar-step" id="step-row-4"><div class="step-num" id="step-dot-4">4</div><span class="step-label">Submit &amp; download acknowledgement</span></div>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-title">Important notice</div>
+      <div class="sidebar-body" style="font-size:12px; color:#7a5c00; background:#FFF8E7; padding:14px 16px;">
+        Candidates must ensure all documents are self-attested. Incorrect information may lead to cancellation of candidature. Keep registered mobile &amp; email active throughout the process.
+      </div>
+    </div>
+  </aside>
+
+  <div class="form-area">
+
+    <div class="progress-bar-wrap">
+      <div class="progress-steps">
+        <div class="p-step">
+          <div class="p-dot active" id="prog-dot-1">1</div>
+          <span class="p-label active" id="prog-lbl-1">Personal info</span>
+        </div>
+        <div class="p-line" id="prog-line-1"></div>
+        <div class="p-step">
+          <div class="p-dot" id="prog-dot-2">2</div>
+          <span class="p-label" id="prog-lbl-2">Education</span>
+        </div>
+        <div class="p-line" id="prog-line-2"></div>
+        <div class="p-step">
+          <div class="p-dot" id="prog-dot-3">3</div>
+          <span class="p-label" id="prog-lbl-3">Documents</span>
+        </div>
+        <div class="p-line" id="prog-line-3"></div>
+        <div class="p-step">
+          <div class="p-dot" id="prog-dot-4">4</div>
+          <span class="p-label" id="prog-lbl-4">Fee &amp; submit</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="formWrapper">
+      <div class="post-banner">
+        <div>
+          <div class="post-title">Junior Assistant (Group C)</div>
+          <div class="post-meta">Advt. No: DEMO/2025/JA/001 &nbsp;|&nbsp; Last date: 30 July 2025 &nbsp;|&nbsp; 450 vacancies</div>
+        </div>
+        <div class="post-badge">Apply Online</div>
+      </div>
+
+      <div class="form-card">
+
+        <div class="form-section">
+          <div class="section-head">
+            <div class="section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+            <div>
+              <div class="section-label">Personal details</div>
+              <div class="section-sublabel">As per 10th class marksheet</div>
+            </div>
+          </div>
+
+          <div class="field-grid" style="margin-bottom:16px;">
+            <div class="field-group" id="fg-fname">
+              <label>Full name <span class="req">*</span> <span class="hint">(as on marksheet)</span></label>
+              <input type="text" id="fname" placeholder="Enter your full name">
+              <span class="error-msg">This field is required.</span>
+            </div>
+            <div class="field-group" id="fg-fathername">
+              <label>Father's name <span class="req">*</span></label>
+              <input type="text" id="fathername" placeholder="Father's full name">
+              <span class="error-msg">This field is required.</span>
+            </div>
+            <div class="field-group">
+              <label>Mother's name</label>
+              <input type="text" placeholder="Mother's full name">
+            </div>
+            <div class="field-group" id="fg-dob">
+              <label>Date of birth <span class="req">*</span></label>
+              <input type="date" id="dob">
+              <span class="error-msg">Date of birth is required.</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <label>Gender <span class="req">*</span></label>
+            <div class="radio-group" style="margin-top:8px;">
+              <label class="radio-opt" id="g-male"><input type="radio" name="gender" value="Male" onchange="selectRadio('g-male','gender')"> Male</label>
+              <label class="radio-opt" id="g-female"><input type="radio" name="gender" value="Female" onchange="selectRadio('g-female','gender')"> Female</label>
+              <label class="radio-opt" id="g-trans"><input type="radio" name="gender" value="Transgender" onchange="selectRadio('g-trans','gender')"> Transgender</label>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field-group" id="fg-nationality">
+              <label>Nationality <span class="req">*</span></label>
+              <select id="nationality">
+                <option value="">— select —</option>
+                <option value="Indian" selected>Indian</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Religion</label>
+              <select>
+                <option value="">— select —</option>
+                <option>Hindu</option><option>Muslim</option><option>Christian</option>
+                <option>Sikh</option><option>Buddhist</option><option>Jain</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-head">
+            <div class="section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M8 15h2"/><path d="M14 15h2"/></svg>
+            </div>
+            <div>
+              <div class="section-label">Category, contact &amp; address</div>
+              <div class="section-sublabel">Provide active mobile and email for OTP and notifications</div>
+            </div>
+          </div>
+
+          <div class="field-grid" style="margin-bottom:16px;">
+            <div class="field-group" id="fg-category">
+              <label>Category <span class="req">*</span></label>
+              <select id="category">
+                <option value="">— select category —</option>
+                <option>General (UR)</option>
+                <option>OBC (NCL)</option>
+                <option>SC</option>
+                <option>ST</option>
+                <option>EWS</option>
+              </select>
+              <span class="error-msg">Please select a category.</span>
+            </div>
+            <div class="field-group">
+              <label>PwBD disability (if applicable)</label>
+              <select>
+                <option value="">— not applicable —</option>
+                <option>PwBD-A: Blindness / Low Vision</option>
+                <option>PwBD-B: Deaf / Hard of Hearing</option>
+                <option>PwBD-C: Locomotor Disability</option>
+                <option>PwBD-D: Autism / Intellectual Disability</option>
+              </select>
+            </div>
+            <div class="field-group" id="fg-mobile">
+              <label>Mobile number <span class="req">*</span> <span class="hint">(active — OTP will be sent)</span></label>
+              <input type="tel" id="mobile" placeholder="10-digit mobile number" maxlength="10">
+              <span class="error-msg">Enter a valid 10-digit mobile number.</span>
+            </div>
+            <div class="field-group" id="fg-email">
+              <label>Email address <span class="req">*</span> <span class="hint">(always active)</span></label>
+              <input type="email" id="email" placeholder="your@email.com">
+              <span class="error-msg">Enter a valid email address.</span>
+            </div>
+          </div>
+
+          <div class="field-grid col1" style="margin-bottom:16px;">
+            <div class="field-group">
+              <label>Permanent address <span class="req">*</span></label>
+              <textarea placeholder="House/flat no., street, village or town, post office..."></textarea>
+            </div>
+          </div>
+
+          <div class="field-grid cols3">
+            <div class="field-group">
+              <label>District <span class="req">*</span></label>
+              <input type="text" placeholder="District">
+            </div>
+            <div class="field-group" id="fg-state">
+              <label>State <span class="req">*</span></label>
+              <select id="state">
+                <option value="">— select state —</option>
+                <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+                <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option>
+                <option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option>
+                <option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option>
+                <option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option>
+                <option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+                <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option>
+                <option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option>
+                <option>Delhi (NCT)</option><option>Jammu &amp; Kashmir</option><option>Ladakh</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>PIN code <span class="req">*</span></label>
+              <input type="text" placeholder="6-digit PIN" maxlength="6">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-head">
+            <div class="section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <div>
+              <div class="section-label">Educational qualifications</div>
+              <div class="section-sublabel">Minimum: 10th pass from recognized board</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:18px; padding-bottom:18px; border-bottom:1px dashed var(--border);">
+            <div style="font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:12px;">10th class (matric)</div>
+            <div class="field-grid cols3">
+              <div class="field-group" id="fg-board10">
+                <label>Board name <span class="req">*</span></label>
+                <select id="board10">
+                  <option value="">— select board —</option>
+                  <option>CBSE</option><option>ICSE</option><option>BSEB (Bihar)</option>
+                  <option>UP Board</option><option>RBSE (Rajasthan)</option><option>MPBSE</option>
+                  <option>WBBSE</option><option>MSBSHSE (Maharashtra)</option><option>Other State Board</option>
+                </select>
+                <span class="error-msg">Select 10th board.</span>
+              </div>
+              <div class="field-group" id="fg-year10">
+                <label>Passing year <span class="req">*</span></label>
+                <input type="number" id="year10" placeholder="e.g. 2019" min="2000" max="2025">
+                <span class="error-msg">Enter passing year.</span>
+              </div>
+              <div class="field-group">
+                <label>Roll number</label>
+                <input type="text" placeholder="From marksheet">
+              </div>
+              <div class="field-group" id="fg-pct10">
+                <label>Percentage / CGPA <span class="req">*</span></label>
+                <input type="text" id="pct10" placeholder="e.g. 72.4%">
+                <span class="error-msg">Enter percentage or CGPA.</span>
+              </div>
+              <div class="field-group">
+                <label>School name</label>
+                <input type="text" placeholder="Name of school">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:12px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:12px;">Higher qualification (if any)</div>
+            <div class="field-grid">
+              <div class="field-group">
+                <label>Highest qualification</label>
+                <select>
+                  <option value="">— select —</option>
+                  <option>12th / Intermediate</option><option>ITI</option><option>Diploma</option>
+                  <option>Graduation (B.A.)</option><option>Graduation (B.Sc.)</option><option>Graduation (B.Com.)</option>
+                  <option>B.Tech / B.E.</option><option>Post Graduation</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Stream / Specialization</label>
+                <input type="text" placeholder="e.g., Science, Arts, B.Com (Hons)">
+              </div>
+              <div class="field-group">
+                <label>Passing year</label>
+                <input type="number" placeholder="Year" min="2000" max="2025">
+              </div>
+              <div class="field-group">
+                <label>Percentage / CGPA</label>
+                <input type="text" placeholder="e.g., 65%">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-head">
+            <div class="section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <div>
+              <div class="section-label">Upload documents</div>
+              <div class="section-sublabel">Interactive Sandbox — Try uploading real or dummy files!</div>
+            </div>
+          </div>
+
+          <div class="upload-grid">
+            <div class="upload-item" id="up-photo">
+              <input type="file" accept="image/*" onchange="handleFile(this, 'up-photo', 'fn-photo')">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 10-16 0"/></svg>
+              </div>
+              <div class="upload-label">Photograph</div>
+              <div class="upload-hint">Click to browse<br>JPG/PNG · max 50 KB</div>
+              <div class="upload-filename" id="fn-photo"></div>
+            </div>
+
+            <div class="upload-item" id="up-sig">
+              <input type="file" accept="image/*" onchange="handleFile(this, 'up-sig', 'fn-sig')">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><path d="M17 3a2.828 2.828 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+              </div>
+              <div class="upload-label">Signature</div>
+              <div class="upload-hint">Click to browse<br>JPG/PNG · max 20 KB</div>
+              <div class="upload-filename" id="fn-sig"></div>
+            </div>
+
+            <div class="upload-item" id="up-mark10">
+              <input type="file" accept=".pdf,image/*" onchange="handleFile(this, 'up-mark10', 'fn-mark10')">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+              </div>
+              <div class="upload-label">10th marksheet</div>
+              <div class="upload-hint">Click to browse<br>PDF/JPG · max 200 KB</div>
+              <div class="upload-filename" id="fn-mark10"></div>
+            </div>
+
+            <div class="upload-item" id="up-domicile">
+              <input type="file" accept=".pdf,image/*" onchange="handleFile(this, 'up-domicile', 'fn-domicile')">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+              </div>
+              <div class="upload-label">Domicile certificate</div>
+              <div class="upload-hint">Click to browse<br>PDF/JPG · Proof of State</div>
+              <div class="upload-filename" id="fn-domicile"></div>
+            </div>
+
+            <div class="upload-item" id="up-category">
+              <input type="file" accept=".pdf,image/*" onchange="handleFile(this, 'up-category', 'fn-category')">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><circle cx="7" cy="15" r="1"/></svg>
+              </div>
+              <div class="upload-label">Category certificate</div>
+              <div class="upload-hint">Click to browse<br>PDF/JPG · SC/ST/OBC/EWS</div>
+              <div class="upload-filename" id="fn-category"></div>
+            </div>
+
+            <div class="upload-item" id="up-pan">
+              <input type="file" accept=".pdf,image/*" onchange="handleFile(this, 'up-pan', 'fn-pan')">
+              <div class="upload-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/><path d="M14 15h4"/></svg>
+              </div>
+              <div class="upload-label">PAN card</div>
+              <div class="upload-hint">Click to browse<br>PDF/JPG · Identity Proof</div>
+              <div class="upload-filename" id="fn-pan"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-head">
+            <div class="section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div>
+              <div class="section-label">Application fee</div>
+              <div class="section-sublabel">Unified single price model for testing</div>
+            </div>
+          </div>
+
+          <div class="fee-table">
+            <div class="fee-row" style="background: #fff8f5; border-left: 4px solid var(--saffron);"><span class="fee-cat" style="font-weight: 600; color: var(--navy);">All Categories (General / OBC / SC / ST / EWS / Female)</span><span class="fee-amt" style="color: var(--saffron); font-size: 16px;">₹ 100</span></div>
+          </div>
+          <div class="fee-notice">
+            <svg style="flex-shrink:0;margin-top:1px;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9922A" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            <div>Demo Mode Enabled: Flat configuration updated by system instructions. No payment window will pop up.</div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="section-head">
+            <div class="section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1e4d8c" stroke-width="2" stroke-linecap="round"><polyline points="20,6 9,17 4,12"/></svg>
+            </div>
+            <div>
+              <div class="section-label">Declaration</div>
+            </div>
+          </div>
+
+          <div class="declaration-box">
+            I hereby declare that all the information furnished in this application form is true, complete, and correct to the best of my knowledge and belief. I understand that in the event of any information being found false or incorrect, my candidature is liable to be cancelled, and I shall be responsible for the consequences. I agree to abide by the rules and regulations of the recruitment.
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="declaration">
+            <label for="declaration">I have read the instructions and declaration carefully, and I confirm that all information provided by me is accurate. <span class="req">*</span></label>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <div class="footer-note">Fields marked <span class="req">*</span> are mandatory.</div>
+          <div style="display:flex; gap:10px; align-items:center; width: 100%; justify-content: flex-end;" class="btn-container">
+            <button class="btn-reset" type="button" onclick="resetForm()">Reset form</button>
+            <button class="btn-submit" type="button" onclick="submitForm()">Submit Application →</button>
+          </div>
+        </div>
+
+      </div></div><div id="successScreen">
+      <div class="success-header" id="successHeader">
+        <div class="success-tick" id="successIconContainer">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="7,16 13,22 25,10"/></svg>
+        </div>
+        <h2 id="successMainTitle">Application submitted successfully!</h2>
+        <p id="successSubTitle">Your application has been received and is pending verification.</p>
+      </div>
+
+      <div class="success-body">
+        <div class="success-notice" id="bannerNoticeBox" style="transition: all 0.5s ease;">
+          <strong>Status:</strong> <span id="statusText">Submitted — Pending Verification</span>. You will receive a confirmation on your registered mobile and email within <strong>48 hours</strong>. Please keep your reference number safe.
+        </div>
+
+        <div class="ack-box">
+          <div class="ack-header">
+            Acknowledgement slip
+            <span class="status-pill pill-pending" id="statusPillElement">⏳ Pending</span>
+          </div>
+          <div class="ack-row"><span class="ack-key">Reference number</span><span class="ack-val" id="ackRef" style="color:var(--navy-light); font-weight:600;">—</span></div>
+          <div class="ack-row"><span class="ack-key">Candidate name</span><span class="ack-val" id="ackName">—</span></div>
+          <div class="ack-row"><span class="ack-key">Post applied for</span><span class="ack-val">Junior Assistant (Group C)</span></div>
+          <div class="ack-row"><span class="ack-key">Advt. number</span><span class="ack-val">DEMO/2025/JA/001</span></div>
+          <div class="ack-row"><span class="ack-key">Category</span><span class="ack-val" id="ackCat">—</span></div>
+          <div class="ack-row"><span class="ack-key">Mobile</span><span class="ack-val" id="ackMobile">—</span></div>
+          <div class="ack-row"><span class="ack-key">Email</span><span class="ack-val" id="ackEmail">—</span></div>
+          <div class="ack-row"><span class="ack-key">Date of submission</span><span class="ack-val" id="ackDate">—</span></div>
+          <div class="ack-row"><span class="ack-key">Fee status</span><span class="ack-val" id="ackFeeTxt" style="color:var(--green-india); font-weight: 600;">₹100 (Paid via Demo Gateway)</span></div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-print" onclick="window.print()">🖨 Print acknowledgement</button>
+          <button class="btn-new" onclick="newApplication()">Submit another application</button>
+        </div>
+
+        <div class="demo-footer-note">
+          ⚠ This prototype structural system is configured completely for evaluation. No system records are saved permanently outside this local session view.
+        </div>
+      </div>
+    </div>
+
+  </div></main>
+
+<div class="sms-simulation-toast" id="smsToast">
+  <div class="sms-header">
+    <span>Carrier Trace Engine (Simulated)</span>
+    <span class="sms-close" onclick="closeSmsToast()">×</span>
+  </div>
+  <div class="sms-body">
+    <div class="sms-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      SMS sent to: <span id="smsTargetNum" style="color:#ffffff; font-weight:600;"></span>
+    </div>
+    <div class="sms-msg" id="smsMsgContent"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div style="margin-bottom:6px;">
+    Government Online Recruitment Portal &nbsp;|&nbsp; Ministry of Personnel, Public Grievances &amp; Pensions &nbsp;|&nbsp; भारत सरकार
+  </div>
+  <div>
+    <span class="demo-tag">DEMO VERSION — Live Preview Environment</span>
+    <span class="creator-tag">Crafted with precision by <span>Mayank</span></span>
+  </div>
+</footer>
+
+<script>
+  var uploadedFiles = {};
+
+  function handleFile(input, itemId, filenameId) {
+    if (input.files && input.files[0]) {
+      var fileName = input.files[0].name;
+      uploadedFiles[itemId] = fileName;
+      
+      var el = document.getElementById(itemId);
+      var fn = document.getElementById(filenameId);
+      
+      el.classList.add('done');
+      fn.textContent = '✓ ' + fileName;
+      el.querySelector('.upload-icon svg').setAttribute('stroke', '#138808');
+    }
+  }
+
+  function selectRadio(elId, name) {
+    document.querySelectorAll('input[name="' + name + '"]').forEach(function(r) {
+      r.closest('label').classList.remove('selected');
+    });
+    document.getElementById(elId).classList.add('selected');
+  }
+
+  function validate() {
+    var ok = true;
+    var checks = [
+      { id: 'fname',    fg: 'fg-fname',      test: function(v){ return v.trim().length > 1; } },
+      { id: 'fathername', fg: 'fg-fathername', test: function(v){ return v.trim().length > 1; } },
+      { id: 'dob',      fg: 'fg-dob',        test: function(v){ return v !== ''; } },
+      { id: 'category', fg: 'fg-category',   test: function(v){ return v !== ''; } },
+      { id: 'mobile',   fg: 'fg-mobile',     test: function(v){ return /^\d{10}$/.test(v.trim()); } },
+      { id: 'email',    fg: 'fg-email',      test: function(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); } },
+      { id: 'board10',  fg: 'fg-board10',    test: function(v){ return v !== ''; } },
+      { id: 'year10',   fg: 'fg-year10',     test: function(v){ return v >= 2000 && v <= 2025; } },
+      { id: 'pct10',    fg: 'fg-pct10',      test: function(v){ return v.trim().length > 0; } },
+    ];
+    checks.forEach(function(c) {
+      var el = document.getElementById(c.id);
+      var fg = document.getElementById(c.fg);
+      if (!c.test(el.value)) {
+        fg.classList.add('has-error');
+        ok = false;
+      } else {
+        fg.classList.remove('has-error');
+      }
+    });
+    var decl = document.getElementById('declaration');
+    if (!decl.checked) {
+      alert('Please read and accept the declaration before submitting.');
+      ok = false;
+    }
+    return ok;
+  }
+
+  function submitForm() {
+    if (!validate()) {
+      document.querySelector('.has-error') && document.querySelector('.has-error').scrollIntoView({behavior:'smooth', block:'center'});
+      return;
+    }
+    
+    var userMobileNum = document.getElementById('mobile').value;
+    var referenceNumStr = 'DEMO' + new Date().getFullYear() + '-' + Math.floor(100000 + Math.random() * 900000);
+    var now = new Date();
+    var dateStr = now.toLocaleDateString('en-IN', {day:'2-digit', month:'long', year:'numeric'}) + ' at ' + now.toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+    
+    // Set Acknowledgement Data
+    document.getElementById('ackRef').textContent = referenceNumStr;
+    document.getElementById('ackName').textContent = document.getElementById('fname').value.toUpperCase();
+    document.getElementById('ackCat').textContent = document.getElementById('category').value;
+    document.getElementById('ackMobile').textContent = userMobileNum;
+    document.getElementById('ackEmail').textContent = document.getElementById('email').value;
+    document.getElementById('ackDate').textContent = dateStr;
+    
+    // Smooth reset status UI defaults
+    document.getElementById('successHeader').style.background = 'var(--navy)';
+    document.getElementById('successIconContainer').style.background = 'rgba(255,255,255,0.15)';
+    document.getElementById('successIconContainer').innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="7,16 13,22 25,10"/></svg>';
+    document.getElementById('successMainTitle').textContent = "Application submitted successfully!";
+    document.getElementById('successSubTitle').textContent = "Your application has been received and is pending verification.";
+    document.getElementById('statusText').textContent = "Submitted — Pending Verification";
+    document.getElementById('bannerNoticeBox').className = "success-notice";
+    document.getElementById('bannerNoticeBox').style.background = "var(--warning-bg)";
+    document.getElementById('bannerNoticeBox').style.color = "#7a5c00";
+    document.getElementById('bannerNoticeBox').style.border = "1px solid var(--warning-border)";
+    document.getElementById('statusPillElement').className = "status-pill pill-pending";
+    document.getElementById('statusPillElement').textContent = "⏳ Pending";
+    
+    // Swap panels
+    document.getElementById('formWrapper').style.display = 'none';
+    document.getElementById('successScreen').style.display = 'block';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+
+    // STEP SCRIPT ENGINE: SIMULATED ASYNC SYSTEM REJECTION AFTER 4 SECONDS
+    setTimeout(function() {
+      // 1. Transform Page Status Interface elements seamlessly to Rejected status
+      document.getElementById('successHeader').style.background = '#8B1E22';
+      document.getElementById('successIconContainer').style.background = 'rgba(255,255,255,0.1)';
+      document.getElementById('successIconContainer').innerHTML = '<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="9" y1="9" x2="23" y2="23"/><line x1="23" y1="9" x2="9" y2="23"/></svg>';
+      
+      document.getElementById('successMainTitle').textContent = "Application Process Cancelled";
+      document.getElementById('successSubTitle').textContent = "Automated backend checks identified formatting issues inside mandatory documents.";
+      
+      document.getElementById('statusText').textContent = "Rejected — Invalid Credentials Signature";
+      
+      var bannerObj = document.getElementById('bannerNoticeBox');
+      bannerObj.style.background = "#FDF2F2";
+      bannerObj.style.color = "#9B1C1C";
+      bannerObj.style.border = "1px solid #F8B4B4";
+      bannerObj.innerHTML = '<strong>Status Update [Rejected]:</strong> The uploaded document verification protocol failed. A notification listing discrepancy rules has been dispatched to your cell stream sequence.';
+      
+      var pillObj = document.getElementById('statusPillElement');
+      pillObj.className = "status-pill pill-rejected";
+      pillObj.textContent = "❌ Rejected";
+
+      // Updating application step graphics to reflect background process termination state
+      document.getElementById('step-dot-1').className = "step-num done";
+      document.getElementById('step-dot-2').className = "step-num done";
+      document.getElementById('step-dot-3').className = "step-num done";
+      document.getElementById('step-dot-4').className = "step-num active";
+      document.getElementById('step-dot-4').style.background = "#8B1E22";
+      document.getElementById('step-dot-4').style.borderColor = "#8B1E22";
+      
+      // 2. Trigger System Simulated Outbound SMS Toast Container Panel
+      document.getElementById('smsTargetNum').textContent = "+91 " + userMobileNum;
+      document.getElementById('smsMsgContent').innerHTML = '<strong>[GOVT-RECRUIT]</strong> Alert! Your application form file structural stack for reference <strong>' + referenceNumStr + '</strong> has been processed and <strong>REJECTED</strong> due to signature resolution errors. Please re-submit fresh documents within the next <strong>24-48 hours</strong> timeline window boundary or your record token expire permanently.';
+      
+      document.getElementById('smsToast').classList.add('show');
+    }, 60000);
+  }
+
+  function closeSmsToast() {
+    document.getElementById('smsToast').classList.remove('show');
+  }
+
+  function resetForm() {
+    if (confirm('Reset the entire form? All entered data will be lost.')) {
+      document.querySelectorAll('input:not([type="radio"]):not([type="checkbox"]):not([type="file"]), select, textarea').forEach(function(el){ el.value = ''; });
+      document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function(el){ el.checked = false; });
+      document.querySelectorAll('input[type="file"]').forEach(function(el){ el.value = ''; });
+      document.querySelectorAll('.radio-opt').forEach(function(el){ el.classList.remove('selected'); });
+      document.querySelectorAll('.upload-item').forEach(function(el){ el.classList.remove('done'); el.querySelector('svg') && el.querySelector('svg').setAttribute('stroke','#1e4d8c'); });
+      document.querySelectorAll('.upload-filename').forEach(function(el){ el.textContent = ''; });
+      document.querySelectorAll('.field-group').forEach(function(el){ el.classList.remove('has-error'); });
+      closeSmsToast();
+      uploadedFiles = {};
+    }
+  }
+
+  function newApplication() {
+    resetForm();
+    document.getElementById('successScreen').style.display = 'none';
+    document.getElementById('formWrapper').style.display = 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+</script>
+</body>
+</html>
